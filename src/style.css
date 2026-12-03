@@ -1,0 +1,447 @@
+:root {
+  --ink: #16172a;
+  --paper: #fbfbf7;
+  --accent: #f4d26b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  /* the canvas is drawn at CSS resolution; scale it to device pixels without blurring */
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skip-link:hover,
+.skip-link:focus-visible {
+  background: var(--accent);
+  color: var(--ink);
+  outline: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: var(--accent);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.noscript a {
+  color: var(--accent);
+}
+
+/* HUD: Boston time + sun path, and the Settings button (top left; lil-gui takes the top right in ?lab) */
+.hud {
+  position: fixed;
+  /* above the floating prompt, so the open Settings panel is never covered */
+  z-index: 2;
+  left: max(12px, env(safe-area-inset-left));
+  top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sky-dial,
+.hud-button,
+.panel {
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.sky-dial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+}
+
+.sky-dial__chart {
+  display: block;
+  width: 128px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.sky-dial__time {
+  white-space: nowrap;
+}
+
+.sky-dial__sun {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.settings {
+  position: relative;
+}
+
+.hud-button {
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.hud-button:hover,
+.hud-button:focus-visible,
+.hud-button[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--ink);
+  outline: none;
+}
+
+.panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(300px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.panel legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--paper);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.choice input {
+  grid-row: span 2;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choice__note {
+  grid-column: 2;
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.panel__note {
+  margin: 12px 0;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.panel__done {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+@media (max-width: 520px) {
+  .sky-dial__chart {
+    width: 96px;
+    height: 36px;
+  }
+}
+
+/* key caps, used by the prompts, the controls hint and the Settings menu */
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 4px;
+  margin-right: 2px;
+  border: 2px solid currentColor;
+  border-bottom-width: 3px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* "[E] Get in", floating over the car */
+.world-prompt {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  padding: 4px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.world-prompt[hidden] {
+  display: none;
+}
+
+.world-prompt kbd {
+  color: var(--accent);
+}
+
+/* the keys for walking or driving, along the bottom */
+.controls-hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  padding: 6px 10px;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: opacity 0.6s, visibility 0.6s;
+  pointer-events: none;
+}
+
+.controls-hint--done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.key-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-list li {
+  white-space: nowrap;
+}
+
+/* the skip link takes the bottom left; on narrower screens the hint sits above it */
+@media (max-width: 900px) {
+  .controls-hint {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  }
+}
+
+/* touch screens: no keyboard (touch controls come in a later step) */
+@media (hover: none) and (pointer: coarse) {
+  .controls-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls-hint {
+    transition: none;
+  }
+}
+
+.panel .key-list {
+  display: grid;
+  justify-content: start;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.panel__subhead {
+  margin: 12px 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* the card you read when you press E at a billboard, ad or sign */
+.info-card {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.info-card[hidden] {
+  display: none;
+}
+
+.info-card:focus {
+  outline: none;
+}
+
+.info-card__kicker {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.info-card__title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.info-card__lead {
+  margin: 0 0 10px;
+}
+
+.info-card__points {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.info-card__points li {
+  margin-bottom: 4px;
+}
+
+.info-card__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+
+.info-card__facts dt {
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 2px;
+}
+
+.info-card__facts dd {
+  margin: 0;
+}
+
+.info-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.info-card__links .hud-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  text-decoration: none;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.info-card__close {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.info-card__close kbd {
+  color: var(--accent);
+}
+
+.info-card__close:hover kbd,
+.info-card__close:focus-visible kbd {
+  color: var(--ink);
+}
